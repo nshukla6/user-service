@@ -1,2 +1,1 @@
-DELETE FROM watchlist;
-DELETE FROM users;
+TRUNCATE TABLE watchlist, users;
