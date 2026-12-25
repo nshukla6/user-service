@@ -123,6 +123,7 @@ class WatchlistApiTest {
             "{\"movieId\": null}",
             "{\"movieId\": 0}",
             "{\"movieId\": -1}",
+            "{\"movieId\": 1.7}",
             "{\"movieId\": \"abc\"}"
     })
     @DisplayName("Should return 400 when adding an invalid movie ID")

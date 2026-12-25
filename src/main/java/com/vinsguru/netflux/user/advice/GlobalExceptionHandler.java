@@ -5,7 +5,11 @@ import com.vinsguru.netflux.user.exceptions.UserNotFoundException;
 import com.vinsguru.netflux.user.exceptions.UsernameAlreadyExistsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -52,6 +56,17 @@ public class GlobalExceptionHandler {
     })
     public ProblemDetail handleValidation() {
         return problem(HttpStatus.BAD_REQUEST, "Validation failed");
+    }
+
+    // Keeps the headers Spring provides, such as Allow for an unsupported method
+    @ExceptionHandler({
+            HttpRequestMethodNotSupportedException.class,
+            HttpMediaTypeNotSupportedException.class
+    })
+    public ResponseEntity<ProblemDetail> handleUnsupportedRequest(ErrorResponse ex) {
+        return ResponseEntity.status(ex.getStatusCode())
+                .headers(ex.getHeaders())
+                .body(ex.getBody());
     }
 
     private ProblemDetail problem(HttpStatus status, String detail) {

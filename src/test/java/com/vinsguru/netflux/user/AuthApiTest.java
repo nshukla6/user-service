@@ -101,9 +101,11 @@ class AuthApiTest {
             "{\"password\": \"secret\", \"name\": \"Sam\"}",
             "{\"username\": \"sam\", \"name\": \"Sam\"}",
             "{\"username\": \"sam\", \"password\": \"secret\"}",
+            "{\"username\": \"a\\u0000b\", \"password\": \"secret\", \"name\": \"Sam\"}",
+            "{\"username\": \"sam\", \"password\": \"secret\", \"name\": \"a\\u0000b\"}",
             "{ not json"
     })
-    @DisplayName("Should return 400 for missing registration fields and malformed JSON")
+    @DisplayName("Should return 400 for missing registration fields, NUL characters and malformed JSON")
     void shouldReturn400ForIncompleteRegistration(String body) {
         assertBadRequest(post("/api/users/register", body));
     }
@@ -162,11 +164,43 @@ class AuthApiTest {
             "{\"username\": \"sam\"}",
             "{\"password\": \"secret\"}",
             "{\"username\": \" \", \"password\": \"secret\"}",
-            "{\"username\": \"sam\", \"password\": \" \"}"
+            "{\"username\": \"sam\", \"password\": \" \"}",
+            "{\"username\": \"a\\u0000b\", \"password\": \"secret\"}"
     })
-    @DisplayName("Should return 400 for blank or missing login fields")
+    @DisplayName("Should return 400 for blank, missing or invalid login fields")
     void shouldReturn400ForInvalidLogin(String body) {
         assertBadRequest(post("/api/users/login", body));
+    }
+
+    @Test
+    @DisplayName("Should return 405 ProblemDetail with the allowed method")
+    void shouldReturn405ForUnsupportedMethod() {
+        var problem = restTestClient.get()
+                .uri("/api/users/login")
+                .exchange()
+                .expectStatus().isEqualTo(HttpStatus.METHOD_NOT_ALLOWED)
+                .expectHeader().valueEquals("Allow", "POST")
+                .expectBody(ProblemDetail.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(problem.getStatus()).isEqualTo(405);
+    }
+
+    @Test
+    @DisplayName("Should return 415 ProblemDetail when the body is not JSON")
+    void shouldReturn415ForUnsupportedMediaType() {
+        var problem = restTestClient.post()
+                .uri("/api/users/login")
+                .contentType(MediaType.TEXT_PLAIN)
+                .body("text")
+                .exchange()
+                .expectStatus().isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .expectBody(ProblemDetail.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(problem.getStatus()).isEqualTo(415);
     }
 
     private RestTestClient.ResponseSpec register(String username, String password, String name) {
