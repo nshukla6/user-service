@@ -1,13 +1,15 @@
-package com.vinsguru.netflux.movie;
+package com.vinsguru.netflux.user;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
-public class MovieServiceApplication {
+@ConfigurationPropertiesScan
+public class UserServiceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(MovieServiceApplication.class, args);
+		SpringApplication.run(UserServiceApplication.class, args);
 	}
 
 }
